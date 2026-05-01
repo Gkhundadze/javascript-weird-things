@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="ka">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript: The Weird Parts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --bg-paper: #fbf9f4;
+      --ink: #1a1a1a;
+      --ink-soft: #4a4a4a;
+      --accent: #d64933;
+      --accent-soft: #f7d7d0;
+      --rule: #1a1a1a;
+      --code-bg: #1a1a1a;
+      --code-ink: #f4f1ea;
+      --answer-bg: #1a1a1a;
+      --answer-ink: #f4f1ea;
+      --tag-wtf: #d64933;
+      --tag-coerce: #2563a8;
+      --tag-scope: #c89c2e;
+      --tag-this: #5d3fd3;
+      --tag-num: #2d8659;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans Georgian', 'Fraunces', serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 17px;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(26, 26, 26, 0.06) 1px, transparent 0);
+      background-size: 24px 24px;
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 60px 32px 120px;
+    }
+
+    /* ===== HEADER ===== */
+    header.masthead {
+      border-top: 6px double var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 32px 0 24px;
+      margin-bottom: 48px;
+      position: relative;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .eyebrow .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    h1.title {
+      font-family: 'Fraunces', serif;
+      font-weight: 800;
+      font-size: clamp(42px, 7vw, 72px);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1.title em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 16px;
+      letter-spacing: 0.05em;
+    }
+
+    .lead {
+      font-family: 'Fraunces', serif;
+      font-size: 19px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      margin: 24px 0 0;
+      max-width: 640px;
+      font-style: italic;
+    }
+
+    /* ===== STATS BAR ===== */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      margin: 32px 0 56px;
+      border: 1px solid var(--rule);
+      background: var(--bg-paper);
+    }
+
+    .stat {
+      padding: 20px 24px;
+      border-right: 1px solid var(--rule);
+      text-align: center;
+    }
+
+    .stat:last-child {
+      border-right: none;
+    }
+
+    .stat-num {
+      font-family: 'Fraunces', serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    /* ===== CONTROLS ===== */
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .ctrl-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin: 64px 0 32px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--rule);
+    }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ink-soft);
+      letter-spacing: 0.15em;
+    }
+
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 800;
+      font-size: 36px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    /* ===== QUESTION CARD ===== */
+    .question {
+      background: var(--bg-paper);
+      border: 1px solid var(--rule);
+      margin-bottom: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .question:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg);
+    }
+
+    .q-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .q-tags {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 1px solid var(--rule);
+    }
+
+    .tag.wtf {
+      background: var(--tag-wtf);
+      color: white;
+      border-color: var(--tag-wtf);
+    }
+
+    .tag.coerce {
+      background: var(--tag-coerce);
+      color: white;
+      border-color: var(--tag-coerce);
+    }
+
+    .tag.scope {
+      background: var(--tag-scope);
+      color: var(--ink);
+      border-color: var(--tag-scope);
+    }
+
+    .tag.this {
+      background: var(--tag-this);
+      color: white;
+      border-color: var(--tag-this);
+    }
+
+    .tag.num {
+      background: var(--tag-num);
+      color: white;
+      border-color: var(--tag-num);
+    }
+
+    .q-body {
+      padding: 24px 28px;
+    }
+
+    .q-prompt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 18px 20px;
+      margin: 8px 0 16px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      border-left: 4px solid var(--accent);
+    }
+
+    code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      background: var(--accent-soft);
+      padding: 2px 6px;
+      border-radius: 2px;
+      color: var(--ink);
+    }
+
+    /* ===== REVEAL BUTTON & ANSWER ===== */
+    .reveal-row {
+      padding: 16px 28px;
+      border-top: 1px dashed var(--rule);
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reveal-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      border: 1px solid var(--rule);
+      background: var(--ink);
+      color: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reveal-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .reveal-btn .arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .reveal-btn.open .arrow {
+      transform: rotate(90deg);
+    }
+
+    .wtf-meter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+    }
+
+    .wtf-meter .bar {
+      display: inline-block;
+      width: 14px;
+      height: 4px;
+      background: var(--ink-soft);
+      margin-left: 3px;
+      opacity: 0.3;
+    }
+
+    .wtf-meter .bar.on {
+      opacity: 1;
+      background: var(--accent);
+    }
+
+    .answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+      background: var(--answer-bg);
+      color: var(--answer-ink);
+    }
+
+    .answer.show {
+      max-height: 4000px;
+    }
+
+    .answer-inner {
+      padding: 24px 28px;
+      border-top: 4px solid var(--accent);
+    }
+
+    .answer-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .answer-label::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .output-block {
+      background: rgba(214, 73, 51, 0.12);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: var(--answer-ink);
+    }
+
+    .output-block .label {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .answer-text {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--answer-ink);
+    }
+
+    .answer-text strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .answer-text code:not(pre code) {
+      background: rgba(244, 241, 234, 0.15);
+      color: var(--answer-ink);
+      border: 1px solid rgba(244, 241, 234, 0.2);
+    }
+
+    .answer-text pre {
+      background: rgba(0, 0, 0, 0.4);
+      border-left-color: var(--accent);
+      margin: 12px 0;
+    }
+
+    .answer-text p {
+      margin-bottom: 10px;
+    }
+
+    .answer-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      margin-top: 96px;
+      padding-top: 32px;
+      border-top: 6px double var(--rule);
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    footer .ornament {
+      font-size: 24px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      letter-spacing: 0.5em;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-fixed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: var(--accent);
+      width: 0%;
+      z-index: 100;
+      transition: width 0.3s ease;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .wrapper {
+        padding: 32px 20px 80px;
+      }
+
+      h1.title {
+        font-size: 40px;
+      }
+
+      .section-title {
+        font-size: 26px;
+      }
+
+      .q-body {
+        padding: 18px 20px;
+      }
+
+      .reveal-row {
+        padding: 14px 20px;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .answer-inner {
+        padding: 20px 20px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .stat {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .stat:last-child {
+        border-bottom: none;
+      }
+
+      pre {
+        font-size: 12px;
+      }
+
+      .lead {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="progress-fixed" id="progressBar"></div>
+
+  <div class="wrapper">
+
+    <!-- ===== MASTHEAD ===== -->
+    <header class="masthead">
+      <div class="eyebrow">
+        <span><span class="dot"></span>Curiosities / JavaScript Edition</span>
+        <span>Vol. 02 — 2026</span>
+      </div>
+      <h1 class="title">JavaScript<br><em>The Weird</em> Parts</h1>
+      <div class="subtitle">// type coercion · scope · this · numbers · arrays</div>
+      <p class="lead">JavaScript-ის სამყარო სავსეა ისეთი მოვლენებით, რომლებიც ერთი შეხედვით ყოვლად უაზროდ გამოიყურება.
+        გამოიცანი output, შემდეგ წაიკითხე ახსნა.</p>
+    </header>
+
+    <!-- ===== STATS ===== -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">25</div>
+        <div class="stat-label">WTF Moments</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Confusion</div>
+      </div>
+    </div>
+
+    <!-- ===== CONTROLS ===== -->
+    <div class="controls">
+      <button class="ctrl-btn" onclick="revealAll()">↓ ყველას ჩვენება</button>
+      <button class="ctrl-btn" onclick="hideAll()">↑ ყველას დამალვა</button>
+      <button class="ctrl-btn primary" onclick="window.print()">პრინტი</button>
+    </div>
+
+    <!-- ===== SECTION 1: TYPE COERCION ===== -->
+    <div class="section-header">
+      <span class="section-num">01 / 05</span>
+      <h2 class="section-title">Type <em>coercion</em></h2>
+    </div>
+
+    <!-- Q1 -->
+    <article class="question" id="q1">
+      <div class="q-header">
+        <span class="q-num">Q · 01</span>
+        <div class="q-tags"><span class="tag coerce">COERCE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log([] + []);
+console.log([] + {});
+console.log({} + []);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar on"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            "" (ცარიელი string)<br>
+            "[object Object]"<br>
+            "[object Object]"
+          </div>
+          <div class="answer-text">
+            <p><code>+</code> ოპერატორი მასივებს კონვერტავს string-ად <code>toString()</code>-ით. ცარიელი მასივი →
+              ცარიელი string. ამიტომ <code>[] + []</code> = <code>""</code>.</p>
+            <p><code>{}</code> object-ი string-ად ხდება <code>"[object Object]"</code>. <code>[] + {}</code> =
+              <code>"" + "[object Object]"</code>.</p>
+            <p><strong>საინტერესო:</strong> ბრაუზერის console-ში <code>{} + []</code> შეიძლება დააბრუნოს <code>0</code>,
+              რადგან წინა <code>{}</code> განიხილება როგორც ცარიელი code block, არა object. ეს დამოკიდებულია კონტექსტზე.
+            </p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q2 -->
+    <article class="question" id="q2">
+      <div class="q-header">
+        <span class="q-num">Q · 02</span>
+        <div class="q-tags"><span class="tag coerce">COERCE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log("5" + 3);
+console.log("5" - 3);
+console.log("5" * "2");
+console.log("abc" - 1);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            "53"<br>
+            2<br>
+            10<br>
+            NaN
+          </div>
+          <div class="answer-text">
+            <p><code>+</code> ოპერატორი — თუ ერთ-ერთი ოპერანდი string-ია, მეორეც string-ად კონვერტდება (concatenation).
+            </p>
+            <p><code>-</code>, <code>*</code>, <code>/</code> ოპერატორები — ცდილობენ ორივე ოპერანდის რიცხვად
+              კონვერტაციას.</p>
+            <p><code>"abc" - 1</code> → <code>NaN - 1</code> → <code>NaN</code>, რადგან <code>"abc"</code> ვერ იქცა
+              რიცხვად.</p>
+            <p><strong>წესი:</strong> <code>+</code>-ს ენდე სიფრთხილით, დანარჩენი არითმეტიკული ოპერატორები ყოველთვის
+              რიცხვებს შეეცდებიან.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q3 -->
+    <article class="question" id="q3">
+      <div class="q-header">
+        <span class="q-num">Q · 03</span>
+        <div class="q-tags"><span class="tag coerce">COERCE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(true + true);
+console.log(true + false);
+console.log(true + "1");
+console.log(true == 1);
+console.log(true === 1);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            2<br>
+            1<br>
+            "true1"<br>
+            true<br>
+            false
+          </div>
+          <div class="answer-text">
+            <p><code>true</code> არის <code>1</code>, <code>false</code> არის <code>0</code> — როცა არითმეტიკულ
+              კონტექსტში გამოიყენება. ამიტომ <code>true + true</code> = <code>2</code>.</p>
+            <p><code>true + "1"</code> — string contextში <code>true</code> ხდება <code>"true"</code>, შედეგი
+              <code>"true1"</code>.</p>
+            <p><code>true == 1</code> → <code>true</code> (loose equality, type coercion-ით).</p>
+            <p><code>true === 1</code> → <code>false</code> (strict equality, ტიპი განსხვავებულია — boolean vs number).
+            </p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q4 -->
+    <article class="question" id="q4">
+      <div class="q-header">
+        <span class="q-num">Q · 04</span>
+        <div class="q-tags"><span class="tag coerce">COERCE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(null == undefined);
+console.log(null === undefined);
+console.log(null == 0);
+console.log(null > 0);
+console.log(null >= 0);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar on"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            true<br>
+            false<br>
+            false<br>
+            false<br>
+            true
+          </div>
+          <div class="answer-text">
+            <p><code>null == undefined</code> → <code>true</code> (სპეციალური წესი loose equality-ში).</p>
+            <p><code>null == 0</code> → <code>false</code> — მაგრამ <code>null >= 0</code> → <code>true</code>?!</p>
+            <p><strong>ახსნა:</strong> <code>==</code>-სთვის <code>null</code> ცალკე წესს ემორჩილება — ის უტოლდება
+              მხოლოდ <code>undefined</code>-ს, არა რიცხვებს. მაგრამ <code>></code>, <code>></code>, <code>>=</code>,
+              <code>&lt;=</code> ოპერატორები <code>null</code>-ს რიცხვად კონვერტავენ — <code>null</code> →
+              <code>0</code>.</p>
+            <p>ამიტომ <code>null >= 0</code> = <code>0 >= 0</code> = <code>true</code>, მაგრამ <code>null == 0</code> =
+              <code>false</code>. ეს ერთ-ერთი ცნობილი JS quirk-ია.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q5 -->
+    <article class="question" id="q5">
+      <div class="q-header">
+        <span class="q-num">Q · 05</span>
+        <div class="q-tags"><span class="tag coerce">COERCE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log([] == false);
+console.log([] == ![]);
+console.log([0] == false);
+console.log("" == false);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar on"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            true<br>
+            true<br>
+            true<br>
+            true
+          </div>
+          <div class="answer-text">
+            <p>ყველაზე ცნობილი JS oddity: <code>[] == ![]</code> → <code>true</code> (მასივი თავის უარყოფას უტოლდება).
+            </p>
+            <p><strong>როგორ:</strong> <code>![]</code> → <code>false</code> (object-ი truthy-ია, ! იძლევა false).
+              შემდეგ <code>[] == false</code>: false → 0, [] → "" → 0. <code>0 == 0</code> → <code>true</code>.</p>
+            <p><code>[0] == false</code>: false → 0, [0] → "0" → 0. <code>0 == 0</code> → <code>true</code>.</p>
+            <p><strong>გაკვეთილი:</strong> ყოველთვის გამოიყენე <code>===</code> და არასოდეს დაეყრდნო truthy/falsy
+              შედარებებს object-ებთან.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== SECTION 2: NUMBERS ===== -->
+    <div class="section-header">
+      <span class="section-num">02 / 05</span>
+      <h2 class="section-title">Numbers <em>&amp; math</em></h2>
+    </div>
+
+    <!-- Q6 -->
+    <article class="question" id="q6">
+      <div class="q-header">
+        <span class="q-num">Q · 06</span>
+        <div class="q-tags"><span class="tag num">NUM</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(0.1 + 0.2);
+console.log(0.1 + 0.2 === 0.3);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            0.30000000000000004<br>
+            false
+          </div>
+          <div class="answer-text">
+            <p>ეს არ არის JS-ის ბაგი — ყველა ენა რომელიც IEEE 754 floating point-ს იყენებს იგივე პრობლემას აწყდება
+              (Python, Java, C++).</p>
+            <p>0.1 და 0.2 ბინარულ ფორმატში ზუსტად ვერ წარმოდგება (როგორც 1/3 ვერ ჩაიწერება ათობით ფორმატში ზუსტად).
+              ამიტომ მცირე rounding error-ი ჩნდება.</p>
+            <p><strong>გადაწყვეტა:</strong></p>
+            <pre>// Option 1: დამრგვალება
+Math.abs((0.1 + 0.2) - 0.3) &lt; Number.EPSILON; // true
+
+// Option 2: გადაყვანა integer-ში
+(0.1 * 10 + 0.2 * 10) / 10 === 0.3; // true</pre>
+            <p>ფინანსურ კალკულაციებში გამოიყენე ბიბლიოთეკები (Decimal.js, BigNumber.js) ან მუშაობა მთლიან რიცხვებში
+              (cents-ებში, არა dollar-ებში).</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q7 -->
+    <article class="question" id="q7">
+      <div class="q-header">
+        <span class="q-num">Q · 07</span>
+        <div class="q-tags"><span class="tag num">NUM</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(NaN === NaN);
+console.log(typeof NaN);
+console.log(NaN + 1);
+console.log(isNaN("hello"));
+console.log(Number.isNaN("hello"));</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar on"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            false<br>
+            "number"<br>
+            NaN<br>
+            true<br>
+            false
+          </div>
+          <div class="answer-text">
+            <p><strong>NaN ერთადერთი მნიშვნელობაა JS-ში, რომელიც საკუთარ თავს არ უტოლდება.</strong> ეს IEEE 754-ის
+              სტანდარტია.</p>
+            <p><code>typeof NaN</code> → <code>"number"</code>. დიახ, "Not a Number" არის Number ტიპის. 🤷</p>
+            <p>ნებისმიერი არითმეტიკა NaN-თან → NaN.</p>
+            <p><strong>isNaN vs Number.isNaN:</strong> ძველი <code>isNaN()</code> ჯერ არგუმენტს რიცხვად კონვერტავს.
+              <code>"hello"</code> → <code>NaN</code> → <code>true</code>.</p>
+            <p><code>Number.isNaN()</code> არ აკეთებს კონვერტაციას — აბრუნებს <code>true</code> მხოლოდ ნამდვილი
+              NaN-ისთვის. ყოველთვის გამოიყენე <code>Number.isNaN()</code>.</p>
+            <p>NaN-ის შესამოწმებლად ასევე შეგიძლია: <code>x !== x</code> → <code>true</code> მხოლოდ NaN-ისთვის.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q8 -->
+    <article class="question" id="q8">
+      <div class="q-header">
+        <span class="q-num">Q · 08</span>
+        <div class="q-tags"><span class="tag num">NUM</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(typeof null);
+console.log(null instanceof Object);
+console.log(typeof function(){});
+console.log(typeof []);
+console.log(Array.isArray([]));</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            "object"<br>
+            false<br>
+            "function"<br>
+            "object"<br>
+            true
+          </div>
+          <div class="answer-text">
+            <p><code>typeof null === "object"</code> — ეს JavaScript-ის ცნობილი ბაგია, რომელიც პირველი ვერსიიდან
+              მოყვება. ENG-ის მიხედვით უნდა ყოფილიყო <code>"null"</code>, მაგრამ ბაგის გასწორებას შეცდომის გაშვება
+              არსებულ კოდებში მოყვებოდა.</p>
+            <p>მიუხედავად იმისა რომ <code>typeof null</code> = <code>"object"</code>,
+              <code>null instanceof Object</code> = <code>false</code>.</p>
+            <p>ფუნქცია არის object-ის ქვეტიპი, მაგრამ <code>typeof</code> ცალკე აბრუნებს <code>"function"</code>.</p>
+            <p>მასივი object-ია (<code>typeof []</code> = <code>"object"</code>). მასივის დასადგენად გამოიყენე
+              <code>Array.isArray()</code>.</p>
+            <p><strong>null-ის შესამოწმებლად:</strong> <code>value === null</code>.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q9 -->
+    <article class="question" id="q9">
+      <div class="q-header">
+        <span class="q-num">Q · 09</span>
+        <div class="q-tags"><span class="tag num">NUM</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(Math.max());
+console.log(Math.min());
+console.log(Math.max() &gt; Math.min());</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            -Infinity<br>
+            Infinity<br>
+            false
+          </div>
+          <div class="answer-text">
+            <p><code>Math.max()</code> არგუმენტების გარეშე → <code>-Infinity</code>.</p>
+            <p><code>Math.min()</code> არგუმენტების გარეშე → <code>Infinity</code>.</p>
+            <p><strong>რატომ?</strong> ეს ლოგიკურია — როცა მაქსიმუმს ნახავ, ყოველი ახალი რიცხვი უფრო დიდი იქნება ვიდრე
+              <code>-Infinity</code>. ანუ "ცარიელი" საწყისი მნიშვნელობა <code>max</code>-ისთვის -∞-ია, რომ ნებისმიერი
+              რიცხვი მოერგოს. <code>min</code>-ისთვის — პირიქით.</p>
+            <p>ეს განსაკუთრებით საშიშია მაშინ, როცა <code>Math.max(...arr)</code> გამოიყენება და მასივი ცარიელია —
+              შედეგი იქნება <code>-Infinity</code>, არა <code>0</code> ან <code>undefined</code>.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q10 -->
+    <article class="question" id="q10">
+      <div class="q-header">
+        <span class="q-num">Q · 10</span>
+        <div class="q-tags"><span class="tag num">NUM</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(parseInt("10px"));
+console.log(parseInt("px10"));
+console.log(parseInt("0.0000005"));
+console.log(parseInt(0.0000005));</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar on"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            10<br>
+            NaN<br>
+            0<br>
+            5
+          </div>
+          <div class="answer-text">
+            <p><code>parseInt("10px")</code> → <code>10</code>: კითხულობს ციფრებს მანამ, სანამ არა-ციფრულ სიმბოლოს
+              მიაღწევს.</p>
+            <p><code>parseInt("px10")</code> → <code>NaN</code>: დასაწყისშივე ვერ პოულობს ციფრს.</p>
+            <p><code>parseInt("0.0000005")</code> → <code>0</code>: კითხულობს მხოლოდ "0", შემდეგ წერტილზე ჩერდება.</p>
+            <p><strong>WTF momentი:</strong> <code>parseInt(0.0000005)</code> → <code>5</code>?! რატომ?</p>
+            <p>რიცხვი ჯერ კონვერტდება string-ად. <code>0.0000005</code> string representation-ში ხდება
+              <code>"5e-7"</code> (exponential notation, რადგან რიცხვი ძალიან პატარაა). შემდეგ
+              <code>parseInt("5e-7")</code> → <code>5</code> (კითხულობს მხოლოდ პირველ "5"-ს).</p>
+            <p><strong>რეკომენდაცია:</strong> integer-ისთვის გამოიყენე <code>Number()</code> ან
+              <code>Math.floor()</code>.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== SECTION 3: SCOPE & HOISTING ===== -->
+    <div class="section-header">
+      <span class="section-num">03 / 05</span>
+      <h2 class="section-title">Scope <em>&amp; hoisting</em></h2>
+    </div>
+
+    <!-- Q11 -->
+    <article class="question" id="q11">
+      <div class="q-header">
+        <span class="q-num">Q · 11</span>
+        <div class="q-tags"><span class="tag scope">SCOPE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>console.log(foo);
+console.log(bar);
+var foo = 1;
+let bar = 2;</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            undefined<br>
+            ReferenceError: Cannot access 'bar' before initialization
+          </div>
+          <div class="answer-text">
+            <p><strong>var hoisting:</strong> declaration აიწევა scope-ის თავში, მაგრამ მნიშვნელობა
+              <code>undefined</code> რჩება assignment-მდე.</p>
+            <p><strong>let/const hoisting:</strong> declaration ასევე hoisted-ია, მაგრამ "Temporal Dead Zone"-ში — მათზე
+              წვდომა გამოცხადებამდე იძლევა <code>ReferenceError</code>-ს.</p>
+            <p>ეს არის ერთ-ერთი მიზეზი, რატომ უნდა გამოიყენო <code>let</code>/<code>const</code> ნაცვლად
+              <code>var</code>-ისა — bug-ები უფრო ნაკლები ხდება.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q12 -->
+    <article class="question" id="q12">
+      <div class="q-header">
+        <span class="q-num">Q · 12</span>
+        <div class="q-tags"><span class="tag scope">SCOPE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 100);
+}</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            3<br>
+            3<br>
+            3
+          </div>
+          <div class="answer-text">
+            <p><code>var i</code> არის function-scoped — ერთი და იგივე <code>i</code> გამოიყენება ყველა იტერაციაში.</p>
+            <p>როცა <code>setTimeout</code>-ის callback-ები გაშვებას იწყებენ (100ms-ში), loop უკვე დასრულებული აქვს და
+              <code>i = 3</code>.</p>
+            <p><strong>გადაწყვეტა 1:</strong> <code>let</code>-ით — ყოველ იტერაციას აქვს საკუთარი block-scoped
+              <code>i</code>:</p>
+            <pre>for (let i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 100);
+}
+// 0, 1, 2</pre>
+            <p><strong>გადაწყვეტა 2:</strong> IIFE-თ closure-ის შექმნა (ძველი ES5 ვერსია):</p>
+            <pre>for (var i = 0; i &lt; 3; i++) {
+  ((j) =&gt; setTimeout(() =&gt; console.log(j), 100))(i);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q13 -->
+    <article class="question" id="q13">
+      <div class="q-header">
+        <span class="q-num">Q · 13</span>
+        <div class="q-tags"><span class="tag scope">SCOPE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>function test() {
+  console.log(typeof a);
+  console.log(typeof b);
+  var a = 1;
+  function b() {}
+}
+test();</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            "undefined"<br>
+            "function"
+          </div>
+          <div class="answer-text">
+            <p><strong>Function declarations სრულად hoisted-ია</strong> (declaration + body). ანუ <code>b</code> ფუნქცია
+              უკვე ხელმისაწვდომია მისი გამოცხადების ხაზამდე.</p>
+            <p><strong>Var declarations</strong> მხოლოდ declaration-ი hoisted-ია, value <code>undefined</code>-ია
+              assignment-მდე. ამიტომ <code>typeof a</code> = <code>"undefined"</code>.</p>
+            <p>აღსანიშნავია — <code>typeof</code>-ს გამოცხადებული ცვლადებისთვის <code>undefined</code>-ს აბრუნებს,
+              მაგრამ undeclared ცვლადებისთვისაც <code>"undefined"</code>-ს აბრუნებს (არ აგდებს ReferenceError-ს, რაც
+              დებაგისას შეცდომისკენ მიგვიყვანს).</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q14 -->
+    <article class="question" id="q14">
+      <div class="q-header">
+        <span class="q-num">Q · 14</span>
+        <div class="q-tags"><span class="tag scope">SCOPE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>var x = 1;
+function foo() {
+  console.log(x);
+  var x = 2;
+  console.log(x);
+}
+foo();</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            undefined<br>
+            2
+          </div>
+          <div class="answer-text">
+            <p>ერთ-ერთი ყველაზე გავრცელებული hoisting-ის ბაგი.</p>
+            <p>ფუნქციის შიგნით <code>var x</code> hoisted-ია ლოკალური scope-ის თავში. შესაბამისად ფუნქციას აქვს საკუთარი
+              ლოკალური <code>x</code>, რომელიც shadow-ს აკეთებს გლობალურს.</p>
+            <p>პირველი <code>console.log(x)</code> — ლოკალური <code>x</code> ჯერ <code>undefined</code>-ია (declaration
+              hoisted, assignment არა).</p>
+            <p>მეორე <code>console.log(x)</code> — assignment-ის შემდეგ, <code>x = 2</code>.</p>
+            <p>გლობალური <code>x = 1</code> ფუნქციის შიგნით საერთოდ ვერ მიიღწევა, რადგან ლოკალურმა scope-მა ის "დაფარა".
+            </p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q15 -->
+    <article class="question" id="q15">
+      <div class="q-header">
+        <span class="q-num">Q · 15</span>
+        <div class="q-tags"><span class="tag scope">SCOPE</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>let x = 10;
+{
+  console.log(x);
+  let x = 20;
+}</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            ReferenceError: Cannot access 'x' before initialization
+          </div>
+          <div class="answer-text">
+            <p>შეიძლება მოგეჩვენოს, რომ აქ უნდა დაბეჭდოს <code>10</code> (გარე scope-დან), რადგან შიდა
+              <code>let x = 20</code> ჯერ არ შესრულებულა.</p>
+            <p>მაგრამ <code>let</code> hoisted-ია block-ის თავში — <strong>Temporal Dead Zone</strong>. ანუ block-ის
+              შიგნით <code>x</code> უკვე არსებობს, მაგრამ ჯერ წვდომა არ აქვთ.</p>
+            <p>გარე <code>x = 10</code> "დაფარულია" ლოკალური <code>x</code>-ით ბლოკის დასაწყისშივე, მისი მნიშვნელობის
+              მინიჭებამდე.</p>
+            <p><strong>გაკვეთილი:</strong> ცვლადები გამოაცხადე ბლოკის თავში, რომ TDZ-ის ბაგებს თავი აარიდო.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== SECTION 4: THIS & FUNCTIONS ===== -->
+    <div class="section-header">
+      <span class="section-num">04 / 05</span>
+      <h2 class="section-title">This <em>&amp; functions</em></h2>
+    </div>
+
+    <!-- Q16 -->
+    <article class="question" id="q16">
+      <div class="q-header">
+        <span class="q-num">Q · 16</span>
+        <div class="q-tags"><span class="tag this">THIS</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const obj = {
+  name: "Anna",
+  greet: function() {
+    console.log(this.name);
+  },
+  greetArrow: () =&gt; {
+    console.log(this.name);
+  }
+};
+obj.greet();
+obj.greetArrow();</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            "Anna"<br>
+            undefined
+          </div>
+          <div class="answer-text">
+            <p><strong>Regular function:</strong> <code>this</code> განისაზღვრება გამოძახების კონტექსტიდან.
+              <code>obj.greet()</code> → <code>this</code> = <code>obj</code> → <code>this.name</code> =
+              <code>"Anna"</code>.</p>
+            <p><strong>Arrow function:</strong> <code>this</code>-ს არ აქვს საკუთარი — მემკვიდრეობით იღებს გარე
+              scope-დან. ამ შემთხვევაში გარე scope გლობალურია (browser-ში <code>window</code>, Node-ში
+              <code>module.exports</code>).</p>
+            <p>გლობალურ scope-ში <code>this.name</code> = <code>undefined</code> (თუ მსგავსი property არ არსებობს).</p>
+            <p><strong>გაკვეთილი:</strong> არასოდეს გამოიყენო arrow function როგორც method object-ში, თუ
+              <code>this</code>-თან მუშაობა გჭირდება.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q17 -->
+    <article class="question" id="q17">
+      <div class="q-header">
+        <span class="q-num">Q · 17</span>
+        <div class="q-tags"><span class="tag this">THIS</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const obj = {
+  name: "Anna",
+  greet: function() {
+    return function() {
+      console.log(this.name);
+    };
+  }
+};
+const fn = obj.greet();
+fn();</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            undefined (or empty in non-strict)
+          </div>
+          <div class="answer-text">
+            <p>კლასიკური <code>this</code>-ის "დაკარგვის" პრობლემა.</p>
+            <p>შიდა ფუნქცია არ არის method-ი — გამოძახდება როგორც regular function (<code>fn()</code>). regular
+              function-ში <code>this</code> არის <code>undefined</code> (strict mode-ში) ან <code>window</code>
+              (non-strict mode-ში).</p>
+            <p><strong>გადაწყვეტა 1:</strong> arrow function (მემკვიდრეობით იღებს <code>this</code>-ს):</p>
+            <pre>greet: function() {
+  return () =&gt; console.log(this.name);
+}</pre>
+            <p><strong>გადაწყვეტა 2:</strong> <code>bind()</code>:</p>
+            <pre>greet: function() {
+  return function() {
+    console.log(this.name);
+  }.bind(this);
+}</pre>
+            <p><strong>გადაწყვეტა 3 (ძველი):</strong> <code>const self = this</code>.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q18 -->
+    <article class="question" id="q18">
+      <div class="q-header">
+        <span class="q-num">Q · 18</span>
+        <div class="q-tags"><span class="tag this">THIS</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>function Person(name) {
+  this.name = name;
+}
+const a = Person("Anna");
+const b = new Person("Beka");
+console.log(a);
+console.log(b.name);
+console.log(window.name); // browser only</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            undefined<br>
+            "Beka"<br>
+            "Anna"
+          </div>
+          <div class="answer-text">
+            <p><code>Person("Anna")</code> — <code>new</code>-ის გარეშე — regular function call. <code>this</code> =
+              <code>window</code> (non-strict mode), ამიტომ <code>this.name = "Anna"</code> ფაქტობრივად ქმნის
+              <code>window.name</code>-ს. ფუნქცია <code>undefined</code>-ს აბრუნებს (return-ი არ აქვს).</p>
+            <p><code>new Person("Beka")</code> — <code>new</code>-თან <code>this</code> ახალი object-ია, რომელიც
+              ბრუნდება ავტომატურად.</p>
+            <p><strong>გადაწყვეტა:</strong> ES6 class-ები ან <code>"use strict"</code> — strict mode-ში
+              <code>this</code> = <code>undefined</code> regular function call-ში, ამიტომ <code>this.name = name</code>
+              აგდებს TypeError-ს და გვეუბნება, რომ <code>new</code> დაგვავიწყდა.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q19 -->
+    <article class="question" id="q19">
+      <div class="q-header">
+        <span class="q-num">Q · 19</span>
+        <div class="q-tags"><span class="tag this">THIS</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const obj = {
+  count: 0,
+  increment: function() {
+    this.count++;
+  }
+};
+const inc = obj.increment;
+inc();
+inc();
+console.log(obj.count);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            0
+          </div>
+          <div class="answer-text">
+            <p>ფუნქცია "გადაიჩხრიკება" object-ისგან, რის გამოც კონტექსტი იკარგება.</p>
+            <p><code>const inc = obj.increment</code> — ფუნქციის reference-ის გადაცემა, არა ბმა object-თან.</p>
+            <p><code>inc()</code> — გამოძახდება როგორც regular function. <code>this</code> = <code>undefined</code>
+              (strict) ან <code>window</code> (non-strict).</p>
+            <p>strict mode-ში — <code>TypeError</code>-ს მივიღებთ <code>this.count</code>-ზე. non-strict mode-ში —
+              <code>window.count</code> შეიქმნება, არა <code>obj.count</code>.</p>
+            <p>ეს ხშირად გვხვდება event listener-ებში: <code>button.addEventListener('click', obj.handler)</code> —
+              handler-ში <code>this</code> = button, არა obj.</p>
+            <p><strong>გადაწყვეტა:</strong> <code>obj.increment.bind(obj)</code> ან arrow function:
+              <code>() =&gt; obj.increment()</code>.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q20 -->
+    <article class="question" id="q20">
+      <div class="q-header">
+        <span class="q-num">Q · 20</span>
+        <div class="q-tags"><span class="tag this">THIS</span><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>function foo() {
+  return arguments;
+}
+const arrowFoo = () =&gt; arguments;
+
+console.log(foo(1, 2, 3));
+console.log(arrowFoo(1, 2, 3));</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            [Arguments] { '0': 1, '1': 2, '2': 3 }<br>
+            ReferenceError: arguments is not defined
+          </div>
+          <div class="answer-text">
+            <p>Arrow function-ებს არ აქვთ საკუთარი <code>arguments</code> object — ისინი მემკვიდრეობით იღებენ გარე
+              scope-დან (ან საერთოდ არ აქვთ წვდომა).</p>
+            <p>Regular function-ებს აქვთ <code>arguments</code> — array-like object ყველა გადაცემული არგუმენტით (მაშინაც
+              კი, როცა parameter-ები განსაზღვრული არ აქვთ).</p>
+            <p><strong>თანამედროვე გადაწყვეტა — rest parameters:</strong></p>
+            <pre>const arrowFoo = (...args) =&gt; args;
+arrowFoo(1, 2, 3); // [1, 2, 3]</pre>
+            <p><code>...args</code> არის ნამდვილი მასივი (array methods-ით), განსხვავებით <code>arguments</code>-ისგან,
+              რომელიც array-like-ია.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== SECTION 5: ARRAYS & OBJECTS ===== -->
+    <div class="section-header">
+      <span class="section-num">05 / 05</span>
+      <h2 class="section-title">Arrays <em>&amp; objects</em></h2>
+    </div>
+
+    <!-- Q21 -->
+    <article class="question" id="q21">
+      <div class="q-header">
+        <span class="q-num">Q · 21</span>
+        <div class="q-tags"><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const arr = [10, 1, 2, 11, 100];
+console.log(arr.sort());</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            [1, 10, 100, 11, 2]
+          </div>
+          <div class="answer-text">
+            <p><code>Array.prototype.sort()</code> default-ად ადარებს ელემენტებს როგორც <strong>string-ებს</strong>, არა
+              რიცხვებს.</p>
+            <p>String შედარება სიმბოლო-სიმბოლოდ ხდება: <code>"10"</code> &lt; <code>"2"</code>, რადგან <code>"1"</code>
+              &lt; <code>"2"</code> ASCII-ში.</p>
+            <p><strong>სწორი ვერსია — comparator function-ით:</strong></p>
+            <pre>arr.sort((a, b) =&gt; a - b);
+// [1, 2, 10, 11, 100]</pre>
+            <p>ეს ერთ-ერთი ყველაზე გავრცელებული ბაგია JS-ში — განსაკუთრებით საშიშია, რადგან კოდი არ აგდებს error-ს,
+              უბრალოდ არასწორ შედეგს იძლევა.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q22 -->
+    <article class="question" id="q22">
+      <div class="q-header">
+        <span class="q-num">Q · 22</span>
+        <div class="q-tags"><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const arr = [1, 2, 3];
+arr.length = 0;
+console.log(arr);
+
+const arr2 = [1, 2, 3];
+arr2.length = 10;
+console.log(arr2);
+console.log(arr2[5]);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            []<br>
+            [1, 2, 3, &lt;7 empty items&gt;]<br>
+            undefined
+          </div>
+          <div class="answer-text">
+            <p>JS-ში მასივის <code>length</code> არის <strong>changeable property</strong>, არა ჩვეულებრივი getter.</p>
+            <p><code>arr.length = 0</code> — ცარიელ მასივად აქცევს! ეს ერთ-ერთი ყველაზე სწრაფი გზაა მასივის
+              გასუფთავებისთვის.</p>
+            <p><code>arr2.length = 10</code> — ქმნის "sparse array"-ს, სადაც index-ები 3-9 არის "empty slots" (არ იქნება
+              <code>undefined</code>, არამედ ფიზიკურად არ არსებობს).</p>
+            <p><code>arr2[5]</code> → <code>undefined</code>, მაგრამ <code>5 in arr2</code> → <code>false</code>.
+              ამიტომაა განსხვავებული <code>map</code>/<code>forEach</code>-ის ქცევა sparse array-ებზე — ისინი skip-ავენ
+              empty slot-ებს.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q23 -->
+    <article class="question" id="q23">
+      <div class="q-header">
+        <span class="q-num">Q · 23</span>
+        <div class="q-tags"><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const obj = { a: 1 };
+const arr = [1, 2, 3];
+
+console.log(Object.keys(obj));
+console.log(Object.keys(arr));
+console.log(arr.hasOwnProperty('1'));
+console.log(arr.hasOwnProperty(1));</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            ["a"]<br>
+            ["0", "1", "2"]<br>
+            true<br>
+            true
+          </div>
+          <div class="answer-text">
+            <p>მასივები სინამდვილეში სპეციალური object-ებია, სადაც index-ები არის string keys.</p>
+            <p><code>Object.keys([1, 2, 3])</code> → <code>["0", "1", "2"]</code> — index-ები string-ებია, არა რიცხვები!
+            </p>
+            <p>როცა ვწერთ <code>arr[1]</code>, JS ახდენს implicit conversion-ს <code>arr["1"]</code>-ად. ამიტომ
+              <code>arr.hasOwnProperty('1')</code> და <code>arr.hasOwnProperty(1)</code> — ორივე <code>true</code>.</p>
+            <p><strong>სხვა საინტერესო:</strong></p>
+            <pre>arr["0"] === arr[0]; // true
+arr.foo = "bar";  // ეს მუშაობს! object-ია
+arr.length;        // 3 (არ ცვლის length-ს)
+Object.keys(arr); // ["0", "1", "2", "foo"]</pre>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q24 -->
+    <article class="question" id="q24">
+      <div class="q-header">
+        <span class="q-num">Q · 24</span>
+        <div class="q-tags"><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const a = { val: 1 };
+const b = { val: 1 };
+
+console.log(a == b);
+console.log(a === b);
+console.log(JSON.stringify(a) === JSON.stringify(b));
+
+const c = a;
+console.log(a === c);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            false<br>
+            false<br>
+            true<br>
+            true
+          </div>
+          <div class="answer-text">
+            <p>Object-ები (და მასივები) <strong>reference-ით</strong> ედარებიან, არა value-ით.</p>
+            <p><code>a</code> და <code>b</code> ერთიდაიგივე content-ი აქვთ, მაგრამ ისინი მეხსიერებაში სხვადასხვა ადგილზე
+              ცხოვრობენ — შესაბამისად <code>a === b</code> = <code>false</code>.</p>
+            <p><code>const c = a</code> — c-ში გადადის a-ს reference (იგივე მისამართი). ამიტომ <code>a === c</code> =
+              <code>true</code>.</p>
+            <p><strong>Deep equality-ისთვის:</strong></p>
+            <pre>// მარტივი ვარიანტი (ყველა შემთხვევაში არ მუშაობს)
+JSON.stringify(a) === JSON.stringify(b);
+
+// უკეთესი — lodash, Ramda, ან საკუთარი deep compare</pre>
+            <p><code>JSON.stringify</code> ვერ ამუშავებს: ფუნქციებს, undefined-ს, circular references-ს, Date-ს (string
+              ხდება), Map/Set-ს და ა.შ.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Q25 -->
+    <article class="question" id="q25">
+      <div class="q-header">
+        <span class="q-num">Q · 25</span>
+        <div class="q-tags"><span class="tag wtf">WTF</span></div>
+      </div>
+      <div class="q-body">
+        <div class="q-prompt">// რა გამოვა?</div>
+        <pre>const obj = {};
+obj[true] = "boolean";
+obj[1] = "number";
+obj["1"] = "string";
+console.log(obj);
+console.log(Object.keys(obj).length);</pre>
+      </div>
+      <div class="reveal-row">
+        <span class="wtf-meter">WTF <span class="bar on"></span><span class="bar on"></span><span
+            class="bar on"></span><span class="bar on"></span></span>
+        <button class="reveal-btn" onclick="toggleAnswer(this)"><span class="arrow">▶</span> პასუხი</button>
+      </div>
+      <div class="answer">
+        <div class="answer-inner">
+          <div class="answer-label">Answer</div>
+          <div class="output-block">
+            <span class="label">Output</span>
+            { '1': "string", true: "boolean" }<br>
+            2
+          </div>
+          <div class="answer-text">
+            <p>Plain object-ის key-ები ყოველთვის string-ებად ხდება (Symbol-ის გარდა).</p>
+            <p><code>obj[1] = "number"</code> → key გახდა <code>"1"</code> (string).</p>
+            <p><code>obj["1"] = "string"</code> → იგივე key-ია, ანუ ცვლის წინა მნიშვნელობას.</p>
+            <p><code>obj[true] = "boolean"</code> → key გახდა <code>"true"</code>, რაც განსხვავდება
+              <code>"1"</code>-ისგან.</p>
+            <p>ფინალური object-ში მხოლოდ ორი key-ია: <code>"1"</code> და <code>"true"</code>.</p>
+            <p><strong>თუ რეალურად სხვადასხვა ტიპის key-ები გჭირდება — გამოიყენე <code>Map</code>:</strong></p>
+            <pre>const m = new Map();
+m.set(1, "number");
+m.set("1", "string");
+m.set(true, "boolean");
+console.log(m.size); // 3</pre>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <div class="ornament">✦ · ✦ · ✦</div>
+      <div>End of weirdness · welcome to JavaScript</div>
+    </footer>
+
+  </div>
+
+  <script>
+    function toggleAnswer(btn) {
+      const answer = btn.closest('.question').querySelector('.answer');
+      const isOpen = answer.classList.toggle('show');
+      btn.classList.toggle('open', isOpen);
+      btn.querySelector('.arrow').textContent = isOpen ? '▼' : '▶';
+      const label = btn.childNodes[btn.childNodes.length - 1];
+      label.textContent = isOpen ? ' დამალვა' : ' პასუხი';
+    }
+
+    function revealAll() {
+      document.querySelectorAll('.question').forEach(q => {
+        const ans = q.querySelector('.answer');
+        const btn = q.querySelector('.reveal-btn');
+        ans.classList.add('show');
+        btn.classList.add('open');
+        btn.querySelector('.arrow').textContent = '▼';
+        const label = btn.childNodes[btn.childNodes.length - 1];
+        label.textContent = ' დამალვა';
+      });
+    }
+
+    function hideAll() {
+      document.querySelectorAll('.question').forEach(q => {
+        const ans = q.querySelector('.answer');
+        const btn = q.querySelector('.reveal-btn');
+        ans.classList.remove('show');
+        btn.classList.remove('open');
+        btn.querySelector('.arrow').textContent = '▶';
+        const label = btn.childNodes[btn.childNodes.length - 1];
+        label.textContent = ' პასუხი';
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      const scrolled = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+      document.getElementById('progressBar').style.width = scrolled + '%';
+    });
+  </script>
+
+</body>
+
+</html>
